@@ -40,15 +40,18 @@ const svgIcon = (name, size=18) => {
     coffee:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3m5-3v3"/>',
     sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
     arrow:'<path d="M7 17 17 7M8 7h9v9"/>',
-    dining:'<path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18M16 3v7m0-7c3 2 3 7 0 9v9"/>',
+    dining:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
     takeaway:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     qris:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-6v-2"/>',
     cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9h.01M18 15h.01"/>',
     wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 14h2"/>',
     bank:'<path d="m3 9 9-6 9 6M5 10v8m5-8v8m4-8v8m5-8v8M3 21h18M2 18h20"/>',
     card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
-    pepper:'<path d="M14 4c1-2 4-2 5 0-2 1-3 2-3 4 0 2 3 3 2 6-1 4-4 7-8 7-3 0-5-2-5-5 0-4 4-6 6-8 1-1 2-2 3-4Z"/><path d="M14 4c0-2 1-3 3-3"/>',
-    plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M2 4v6m2-6v6m-2-3h2m16-3v16"/>'
+    pepper:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    cookie:'<circle cx="12" cy="12" r="9"/><path d="M8.5 9h.01M15 8.5h.01M10 14.5h.01M15 14h.01M12 11.5h.01"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>',
+    plate:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>'
   };
   return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.sparkle}</svg>`;
 };
@@ -162,7 +165,7 @@ let menuCols = 2;
 let menuPage = 1;
 let menuFilterSig = "";
 function renderFilters() {
-  const categoryMarkup = [{id:"Semua",label:"Semua",emoji:""}, ...categories].map(c => `<button class="filter-button ${activeCategory === c.id ? "active" : ""}" data-category="${safe(c.id)}" aria-pressed="${activeCategory === c.id}">${c.id === "Semua" ? svgIcon("sparkle",14) : svgIcon(/minum/i.test(c.id) ? "coffee" : "bag",14)} ${safe(c.label)} <span>${c.id === "Semua" ? products.length : products.filter(p => p.category === c.id).length}</span></button>`).join("");
+  const categoryMarkup = [{id:"Semua",label:"Semua",emoji:""}, ...categories].map(c => `<button class="filter-button ${activeCategory === c.id ? "active" : ""}" data-category="${safe(c.id)}" aria-pressed="${activeCategory === c.id}">${c.id === "Semua" ? svgIcon("sparkle",14) : svgIcon(({Makanan:"dining",Jajanan:"pepper",Minuman:"coffee",Cemilan:"cookie"})[c.id] || "bag",15)} ${safe(c.label)} <span>${c.id === "Semua" ? products.length : products.filter(p => p.category === c.id).length}</span></button>`).join("");
   ["#categoryFilters", "#desktopCategoryFilters"].forEach(selector => { const el=$(selector); if(el) el.innerHTML=categoryMarkup; });
   const quickMarkup = [{id:"Semua",label:"Semua menu"}, ...quickFilters].map(q => `<button class="quick-filter ${activeQuickFilter === q.id ? "active" : ""}" data-quick="${safe(q.id)}" aria-pressed="${activeQuickFilter === q.id}">${safe(q.label)}</button>`).join("");
   ["#quickFilters", "#desktopQuickFilters"].forEach(selector => { const el=$(selector); if(el) el.innerHTML=quickMarkup; });
@@ -225,15 +228,16 @@ function ratingInfo(p) {
   const base = 4.3 + (h % 6) / 10, n = 20 + (h % 180), mine = userRatings()[p.id] || 0;
   return mine ? {avg:(base * n + mine) / (n + 1), count:n + 1, mine} : {avg:base, count:n, mine:0};
 }
-function ratingLine(p) { const r = ratingInfo(p); return `<span class="rating-line" aria-label="Rating ${r.avg.toFixed(1)} dari 5">★ ${r.avg.toFixed(1)} <small>(${r.count})</small></span>`; }
+function ratingLine(p) { const r = ratingInfo(p); return `<span class="rating-line" aria-label="Rating ${r.avg.toFixed(1)} dari 5, ${r.count} ulasan"><span class="rating-star">★</span> ${r.avg.toFixed(1)} <small>(${r.count})</small></span>`; }
 function renderDetailRating() {
-  const p = activeDetailProduct, box = $("#detailRating"); if (!p || !box) return;
+  const p = activeDetailProduct; if (!p) return;
   const r = ratingInfo(p);
-  box.innerHTML = `<div class="rating-line">★ <strong>${r.avg.toFixed(1)}</strong> <small>(${r.count} rating)</small></div><div class="pd-rate"><span>${r.mine ? "Rating kamu" : "Beri rating"}</span><div class="stars-input" role="group" aria-label="Beri rating">${[1,2,3,4,5].map(n => `<button type="button" data-rate="${n}" class="${n <= r.mine ? "on" : ""}" aria-label="${n} bintang">★</button>`).join("")}</div></div>`;
+  $("#detailRatingPill").innerHTML = `<span class="rating-star">★</span><strong>${r.avg.toFixed(1)}</strong><span class="qv-muted">(${r.count} ulasan)</span><span class="qv-chev" aria-hidden="true">›</span>`;
+  $("#qvSummary").innerHTML = `<div class="qv-score"><strong>${r.avg.toFixed(1)}</strong><span class="rating-star">★</span></div><div><p class="qv-sum-title">${safe(p.name)}</p><p class="qv-muted">Berdasarkan ${r.count} ulasan pelanggan</p></div>`;
 }
 let checkoutSel = {type:"Makan di sini", table:null, method:"QRIS"};
 function takenTables() { const t = new Set(["T3","T5","T9","T12"]); orders.forEach(o => { if (o.table && (o.trackerStage || 0) < 2) t.add(o.table); }); return t; }
-function updateGenLabel() { const b = $("#generateQR"); if (b) b.innerHTML = (checkoutSel.method === "QRIS" ? "Buat kode QR" : checkoutSel.method === "Tunai" ? "Buat pesanan" : "Lanjut bayar") + " <span>↗</span>"; }
+function updateGenLabel() { const t = (checkoutSel.method === "QRIS" ? "Buat kode QR" : checkoutSel.method === "Tunai" ? "Buat pesanan" : "Lanjut bayar"); $$(".js-go").forEach(b => { b.innerHTML = t + " <span aria-hidden=\"true\">→</span>"; }); }
 
 function renderSeatMap(taken = takenTables()) {
   const map = $("#floorPlan"); if (!map) return;
@@ -263,7 +267,8 @@ function refreshCheckoutOptions() {
   $("#tablePicker").classList.toggle("hidden", checkoutSel.type !== "Makan di sini");
   const taken = takenTables(); if (taken.has(checkoutSel.table)) checkoutSel.table = null;
   renderSeatMap(taken);
-  pay.innerHTML = payMethods.map(m => `<label class="opt payment-option"><input type="radio" name="payMethod" value="${m[0]}" ${checkoutSel.method === m[0] ? "checked" : ""}><span class="payment-option-icon">${svgIcon(m[1],20)}</span><span class="payment-option-copy"><strong>${m[2]}</strong><small>${m[3]}</small></span></label>`).join("");
+  pay.innerHTML = payMethods.map(m => `<label class="co-opt co-pay"><input type="radio" name="payMethod" value="${m[0]}" ${checkoutSel.method === m[0] ? "checked" : ""}><span class="co-opt-body"><span class="co-ico">${svgIcon(m[1],22)}</span><span class="co-pay-copy"><strong>${m[2]}</strong><small>${m[3]}</small></span><span class="co-radio" aria-hidden="true"></span></span></label>`).join("");
+  $("#coNumPay").textContent = checkoutSel.type === "Makan di sini" ? "3" : "2";
   updateGenLabel();
 }
 function renderHistory() {
@@ -323,13 +328,42 @@ function renderMenu() {
     return `
     <article class="menu-card ${product.discount ? "is-promo" : ""}" style="animation-delay:${index*40}ms" data-detail="${product.id}" tabindex="0" aria-label="Lihat detail ${safe(product.name)}">
       <div class="menu-card-image">
-        <img src="${photoSized(product.image, 640)}" alt="${safe(product.name)}" data-emoji="${product.emoji}" loading="lazy" decoding="async">
-        ${product.discount ? `<span class="disc-badge">-${product.discount}%</span>` : ""}<button class="fav-button ${isFav ? "active" : ""}" data-fav="${product.id}" type="button" aria-label="${isFav ? "Hapus dari favorit" : "Tambah ke favorit"}" aria-pressed="${isFav}">${svgIcon("heart",17)}</button>
-        <button class="quick-add" data-quickadd="${product.id}" type="button" aria-label="Tambah ${safe(product.name)} ke keranjang">+ Keranjang</button>
+        <img src="${photoSized(product.image, 640)}" alt="${safe(product.name)}" data-product-image="${product.id}" data-emoji="${product.emoji}" loading="lazy" decoding="async">
+        ${product.discount ? `<span class="disc-badge">-${product.discount}%</span>` : ""}
+        <button class="quick-add" data-quickadd="${product.id}" type="button" aria-label="Tambah ${safe(product.name)} ke keranjang">${svgIcon("plus",18)}<span class="sr-only">Keranjang</span></button>
       </div>
       <div class="menu-card-info"><h3>${safe(product.name)}</h3><div class="menu-card-meta">${ratingLine(product)}<strong class="menu-card-price ${product.discount ? "has-discount" : ""}">${priceHTML(product)}</strong></div></div>
     </article>`;
   }).join("");
+  $$("#menuGrid .menu-card-image img").forEach(img => {
+    const done = () => { img.classList.add("is-loaded"); img.parentElement.classList.add("is-ready"); };
+    if (img.complete && img.naturalWidth) done();
+    else {
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    }
+
+    // Jika tautan foto langsung mati/ditolak server, cari foto pengganti otomatis.
+    img.addEventListener("error", async () => {
+      const product = products.find(item => item.id === img.dataset.productImage);
+      if (!product || product._imageFallbackTried) return;
+      product._imageFallbackTried = true;
+      const entry = MENU_IMAGES[product.id] || {};
+      if (!entry.q?.length) return;
+
+      for (const query of entry.q) {
+        const replacement = await findPhoto([query]);
+        if (!replacement) continue;
+        product.image = replacement;
+        usedPhotos.add(replacement);
+        photoCache[product.id] = { url: replacement, sig: photoSig(entry) };
+        savePhotoCache();
+        renderMenu();
+        updateCart();
+        return;
+      }
+    }, { once: true });
+  });
 }
 
 function goMenuPage(delta) {
@@ -357,27 +391,95 @@ window.addEventListener("popstate", () => {
   if (modal.classList.contains("open")) closeModal(modal);
 });
 function openProductDetail(id) {
-  if (!productHistory) { try { history.pushState({ nexProduct: true }, ""); productHistory = true; } catch {} }
   const product = products.find(item => item.id === id);
   if (!product) return;
+  if (!productHistory) {
+    try { history.pushState({ nexProduct: id }, "", "?item=" + encodeURIComponent(id)); productHistory = true; }
+    catch { try { history.pushState({ nexProduct: id }, ""); productHistory = true; } catch {} }
+  }
   activeDetailProduct = product;
+  detailQty = 1;
   $("#detailImage").dataset.fb = "";
   $("#detailImage").src = product.image;
   $("#detailImage").alt = product.name;
-  $("#detailCategory").textContent = `${catLabel(product.category).toUpperCase()} · ${product.tag}`;
-  $("#productModalTitle").innerHTML = `${safe(product.name)}`;
+  $("#detailBadge").classList.toggle("hidden", !/signature|best/i.test(product.tag || "") && !product.featured);
+  $("#detailBadge").textContent = /best/i.test(product.tag || "") ? "Best Seller" : "Signature";
+  $("#detailCategory").textContent = `${catLabel(product.category)}${product.tag ? " · " + product.tag : ""}`;
+  $("#productModalTitle").textContent = product.name;
   $("#detailDescription").textContent = product.description;
   $("#detailPrice").innerHTML = priceHTML(product) + (product.discount ? ` <span class="disc-badge">-${product.discount}%</span>` : "");
-  renderDetailRating();
-  const isDrink = kindOf(product) === "drink";
-  $("#drinkOptions").classList.toggle("hidden", !isDrink);
-  $("#foodOptions").classList.toggle("hidden", kindOf(product) !== "spice");
+  const kind = kindOf(product);
+  $("#drinkOptions").classList.toggle("hidden", kind !== "drink");
+  $("#foodOptions").classList.toggle("hidden", kind !== "spice");
   $("#productNote").value = "";
   $("#sugarLevel").value = "Normal";
   $("#iceLevel").value = "Normal ice";
   $("#spiceLevel").value = "Level 1";
+  $$(".qv-chips").forEach(syncChips);
+  renderDetailRating();
+  renderReviewList();
+  syncDetailFav();
+  updateQvCta();
+  showQvView("order");
+  $(".qv-scroll").scrollTop = 0;
   openModal("productModal");
 }
+let detailQty = 1;
+function updateQvCta() {
+  const p = activeDetailProduct; if (!p) return;
+  $("#qvQty").textContent = detailQty;
+  $("#qvCta").innerHTML = `Tambah · <span class="tnum">${rupiah(p.price * detailQty)}</span>`;
+  $("#qvMinus").disabled = detailQty <= 1;
+  $("#qvPlus").disabled = detailQty >= 20;
+}
+function syncDetailFav() {
+  const p = activeDetailProduct, btn = $("#qvFav"); if (!p || !btn) return;
+  const on = favorites.includes(p.id);
+  btn.dataset.fav = p.id; btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", String(on));
+  btn.setAttribute("aria-label", on ? "Hapus dari favorit" : "Simpan ke favorit");
+}
+function syncChips(group) {
+  const select = document.getElementById(group.dataset.for); if (!select) return;
+  group.querySelectorAll(".qv-chip").forEach(b => { const on = b.dataset.value === select.value; b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); });
+}
+function buildChips() {
+  $$(".qv-chips").forEach(group => {
+    const select = document.getElementById(group.dataset.for);
+    group.innerHTML = [...select.options].map(o => `<button type="button" class="qv-chip" role="radio" aria-checked="false" data-value="${safe(o.value)}">${safe(o.textContent)}</button>`).join("");
+    group.addEventListener("click", e => { const b = e.target.closest(".qv-chip"); if (!b) return; select.value = b.dataset.value; syncChips(group); });
+  });
+}
+function showQvView(name) {
+  $("#productOptionsForm").classList.toggle("hidden", name !== "order");
+  $("#qvReviews").classList.toggle("hidden", name !== "reviews");
+  (name === "order" ? $(".qv-chip.active") || $("#qvPlus") : $("#qvBack"))?.focus({ preventScroll: true });
+}
+/* Ulasan: ulasan nyata dari data + contoh ulasan per jenis menu + ulasan milik pengguna */
+const userReviews = () => loadJSON("nexcafe_user_reviews", {});
+function renderReviewList() {
+  const p = activeDetailProduct; if (!p) return;
+  const kind = kindOf(p);
+  const pool = {
+    spice: [["Bumbunya meresap dan porsinya pas. Pedasnya {lv}, sesuai yang kupilih.", 5], ["Datang masih hangat dan segar. Rasanya konsisten tiap kali pesan.", 5], ["Enak, cuma saat ramai keluarnya agak lama.", 4]],
+    drink: [["Manisnya pas, tidak bikin enek. Esnya tidak cepat cair.", 5], ["Segar dan wangi, cocok diminum sore hari.", 5], ["Rasanya enak, ukuran gelasnya pas.", 4]],
+    none: [["Renyah di luar, lembut di dalam. Cocok jadi teman ngobrol.", 5], ["Porsinya pas untuk berdua, sambalnya mantap.", 4], ["Dibawa pulang pun masih enak.", 5]]
+  }[kind] || [];
+  const names = ["Dinda R.", "Bayu P.", "Fitri N.", "Salsa M.", "Andre K.", "Raka A.", "Nadia S.", "Rizky F."];
+  const levels = ["sedang", "ringan", "cukup pedas"], ago = ["2 hari lalu", "1 minggu lalu", "3 minggu lalu"];
+  let h = 0; for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const real = reviews.filter(r => r.item === p.name).map(r => ({ name: r.name, rating: r.rating, text: r.text, when: "Pelanggan NexCafe" }));
+  const taken = new Set(real.map(r => r.name));
+  const free = names.filter(n => !taken.has(n));
+  const gen = pool.map((t, i) => ({ name: free[(h + i * 3) % free.length], rating: t[1], text: t[0].replace("{lv}", levels[(h + i) % 3]), when: ago[i] }));
+  const mine = userReviews()[p.id];
+  const list = [...(mine ? [{ name: "Kamu", rating: mine.rating, text: mine.text, when: "Baru saja" }] : []), ...real, ...gen].slice(0, 5);
+  $("#qvReviewList").innerHTML = list.map(r => `<li class="qv-review"><div class="qv-rev-head"><strong>${safe(r.name)}</strong><span class="stars" aria-label="Rating ${r.rating} dari 5">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span></div>${r.text ? `<p>${safe(r.text)}</p>` : ""}<small class="qv-muted">${safe(r.when)}</small></li>`).join("");
+  const star = userRatings()[p.id] || 0;
+  qvPendingStar = star;
+  $$("#qvStars [data-star]").forEach(b => { const on = Number(b.dataset.star) <= star; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(Number(b.dataset.star) === star)); });
+  $("#qvComment").value = mine?.text || "";
+}
+let qvPendingStar = 0;
 function cartCount() { return cart.reduce((sum, item) => sum + item.qty, 0); }
 function subtotal() { return cart.reduce((sum, item) => sum + item.price * item.qty, 0); }
 function bundleDiscount() {
@@ -391,10 +493,10 @@ function bundleDiscount() {
 function tax() { return Math.round((subtotal() - bundleDiscount() - voucherDiscount()) * .05); }
 function total() { return subtotal() - bundleDiscount() - voucherDiscount() + tax(); }
 
-function addToCart(id, customization = {}) {
+function addToCart(id, customization = {}, quantity = 1) {
   const product = products.find(item => item.id === id);
   if (!product) return;
-  if (!requireAuth("Masuk dulu untuk menambahkan menu ke keranjang.", () => addToCart(id, customization))) return;
+  if (!requireAuth("Masuk dulu untuk menambahkan menu ke keranjang.", () => addToCart(id, customization, quantity))) return;
   const options = {
     sugar: customization.sugar || "",
     ice: customization.ice || "",
@@ -403,8 +505,8 @@ function addToCart(id, customization = {}) {
   };
   const cartKey = [id, options.sugar, options.ice, options.spice, options.note].join("|");
   const existing = cart.find(item => (item.cartKey || item.id) === cartKey);
-  if (existing) existing.qty += 1;
-  else cart.push({...product, cartKey, customization: options, qty:1, note: options.note});
+  if (existing) existing.qty += quantity;
+  else cart.push({...product, cartKey, customization: options, qty:quantity, note: options.note});
   saveJSON("nexcafe_cart", cart);
   updateCart();
   const button = $(`[data-add="${id}"]`);
@@ -422,6 +524,7 @@ function updateCart() {
   $("#cartCount").textContent = count;
   $("#drawerCount").textContent = count;
   const badge = $("#cartCount");
+  badge.classList.toggle("is-zero", count === 0);
   if (count > lastCartCount) { badge.classList.remove("animate-pop"); void badge.offsetWidth; badge.classList.add("animate-pop"); }
   lastCartCount = count;
   $("#miniCart").classList.toggle("hidden", count === 0);
@@ -434,7 +537,7 @@ function updateCart() {
     <div class="cart-row">
       <img src="${imgOf(item)}" alt="${safe(item.name)}">
       <div><h3>${safe(item.name)}</h3><p>${rupiah(item.price)} / item</p><small class="cart-custom-note">${safe([item.customization?.sugar,item.customization?.ice,item.customization?.spice,item.customization?.note].filter(Boolean).join(" · "))}</small>
-        <div class="quantity-control"><button data-qty="${safe(item.cartKey || item.id)}" data-change="-1" aria-label="Kurangi ${safe(item.name)}">−</button><span>${item.qty}</span><button data-qty="${safe(item.cartKey || item.id)}" data-change="1" aria-label="Tambah ${safe(item.name)}">+</button><button class="remove-item" data-remove="${safe(item.cartKey || item.id)}">Hapus</button></div>
+        <div class="quantity-control"><button data-qty="${safe(item.cartKey || item.id)}" data-change="-1" aria-label="Kurangi ${safe(item.name)}">${svgIcon("minus",14)}</button><span>${item.qty}</span><button data-qty="${safe(item.cartKey || item.id)}" data-change="1" aria-label="Tambah ${safe(item.name)}">${svgIcon("plus",14)}</button><button class="remove-item" data-remove="${safe(item.cartKey || item.id)}">Hapus</button></div>
       </div><strong class="cart-row-price">${rupiah(item.price*item.qty)}</strong>
     </div>`).join("") : `<div class="cart-empty">Tasmu masih kosong.<br><small>Tambahkan menu favoritmu dulu, ya.</small></div>`;
   $("#cartDiscountLine").classList.toggle("hidden", bundleDiscount() <= 0);
@@ -604,8 +707,14 @@ function makeOrderId() {
 }
 function renderCheckoutSummary() {
   refreshCheckoutOptions();
-  $("#checkoutSummary").innerHTML = cart.map(item => `<div class="checkout-summary-row"><span>${safe(item.name)} × ${item.qty}</span><strong>${rupiah(item.price*item.qty)}</strong></div>`).join("") +
-    `<div class="checkout-summary-row"><span>Subtotal</span><span>${rupiah(subtotal())}</span></div>${bundleDiscount() ? `<div class="checkout-summary-row"><span>Paket Hemat Ngopi (10%)</span><span>− ${rupiah(bundleDiscount())}</span></div>` : ""}${voucherDiscount() ? `<div class="checkout-summary-row"><span>Voucher ${appliedVoucher.code}</span><span>− ${rupiah(voucherDiscount())}</span></div>` : ""}<div class="checkout-summary-row"><span>Pajak layanan (5%)</span><span>${rupiah(tax())}</span></div><div class="checkout-summary-row total"><span>Total</span><strong>${rupiah(total())}</strong></div>`;
+  const custom = item => Object.values(item.customization || {}).filter(Boolean).join(" · ");
+  $("#checkoutSummary").innerHTML = `<ul class="co-items">${cart.map(item => `<li class="co-item"><span class="co-qty">${item.qty}×</span><span class="co-item-name">${safe(item.name)}${custom(item) || item.note ? `<small>${safe([custom(item), item.note].filter(Boolean).join(" · "))}</small>` : ""}</span><strong>${rupiah(item.price * item.qty)}</strong></li>`).join("")}</ul>`
+    + `<div class="co-lines"><div><span>Subtotal</span><span>${rupiah(subtotal())}</span></div>`
+    + (bundleDiscount() ? `<div class="co-disc"><span>Paket Hemat Ngopi (10%)</span><span>− ${rupiah(bundleDiscount())}</span></div>` : "")
+    + (voucherDiscount() ? `<div class="co-disc"><span>Voucher ${safe(appliedVoucher.code)}</span><span>− ${rupiah(voucherDiscount())}</span></div>` : "")
+    + `<div><span>Pajak layanan (5%)</span><span>${rupiah(tax())}</span></div></div>`
+    + `<div class="co-total"><span>Total</span><strong>${rupiah(total())}</strong></div>`;
+  $$(".js-total").forEach(el => { el.textContent = rupiah(total()); });
 }
 function makeMockQR(seedText) {
   // Pola QR dekoratif lokal untuk alur fiksi; bukan kode QRIS yang dapat dipindai.
@@ -644,10 +753,18 @@ function startQR() {
   };
   if (checkoutSel.method === "Tunai") { remainingSeconds = 900; confirmPayment(); return; }
   const isQR = currentOrder.method === "QRIS";
-  $("#qrTitle").innerHTML = isQR ? 'Scan & <em>settle.</em>' : 'Selesaikan <em>pembayaran.</em>';
-  $(".qr-card .modal-intro").textContent = isQR
-    ? "Tampilan kode pembayaran untuk pesanan ini akan muncul di bawah."
-    : "Ikuti detail metode pembayaran yang kamu pilih untuk melanjutkan pesanan.";
+  $("#qrTitle").textContent = isQR ? "Scan kode QR" : "Selesaikan pembayaran";
+  $("#payIntro").textContent = isQR ? "Buka aplikasi pembayaran, lalu pindai kode di bawah ini." : "Ikuti detail metode pembayaran yang kamu pilih.";
+  $("#payMethodLabel").textContent = (payMethods.find(m => m[0] === currentOrder.method) || [])[2] || currentOrder.method;
+  const howto = {
+    "QRIS": ["Buka aplikasi pembayaran atau mobile banking", "Pilih menu Scan / Bayar dan arahkan ke kode QR", "Periksa nominal, lalu konfirmasi pembayaran"],
+    "Transfer Bank": ["Buka mobile banking, pilih Transfer › Virtual Account", "Masukkan nomor virtual account di samping", "Periksa nominal, lalu selesaikan transfer"],
+    "E-wallet": ["Buka aplikasi e-wallet favoritmu", "Pilih NexCafe sebagai tujuan pembayaran", "Konfirmasi pembayaran di aplikasi"],
+    "Kartu": ["Siapkan kartu debit atau kredit", "Tap atau gesek kartu pada terminal kasir", "Simpan bukti pembayaranmu"]
+  }[currentOrder.method] || [];
+  $("#payHowto").innerHTML = howto.map(s => `<li>${s}</li>`).join("");
+  $("#simulatePayment").disabled = false; $("#simulatePayment").textContent = "Saya sudah bayar";
+  $("#payTimer").classList.remove("urgent");
   $("#qrImage").classList.toggle("hidden", !isQR); $("#payInstruction").classList.toggle("hidden", isQR);
   if (isQR) $("#qrImage").src = makeMockQR(currentOrder.id);
   else $("#payInstruction").innerHTML = currentOrder.method === "Transfer Bank" ? `<small>VIRTUAL ACCOUNT · NEXCAFE</small><strong>8808 ${currentOrder.id.replace(/\D/g,"").padStart(12,"0").slice(-12)}</strong><p>Gunakan nomor virtual account ini pada menu transfer bank pilihanmu.</p><button type="button" class="text-button copy-va" data-copy-va>Salin nomor rekening</button>` : currentOrder.method === "E-wallet" ? `<small>PEMBAYARAN E-WALLET</small><strong>Pilih aplikasi favoritmu</strong><div class="wallet-brands"><span>GoPay</span><span>OVO</span><span>DANA</span></div><p>Pilih aplikasi yang biasa kamu gunakan. Pada alur fiktif ini, saldo tidak akan terpotong.</p>` : `<small>PEMBAYARAN KARTU</small><strong>Kartu debit atau kredit</strong><p>Pembayaran kartu pada alur kafe ini dicatat untuk simulasi dan tidak diproses oleh terminal nyata.</p>`;
@@ -672,6 +789,8 @@ function updateCountdown() {
   const min = Math.floor(Math.max(0,remainingSeconds)/60).toString().padStart(2,"0");
   const sec = (Math.max(0,remainingSeconds)%60).toString().padStart(2,"0");
   $("#countdownTimer").textContent = `${min}:${sec}`;
+  const ring = $("#timerRing"); if (ring) ring.style.strokeDashoffset = String(113.1 * (1 - Math.max(0, remainingSeconds) / 900));
+  $("#payTimer")?.classList.toggle("urgent", remainingSeconds <= 120);
 }
 function confirmPayment() {
   if (!currentOrder || remainingSeconds <= 0) return toast("Waktu pembayaran berakhir.");
@@ -694,17 +813,31 @@ function confirmPayment() {
 }
 function renderReceipt() {
   if (!currentOrder) return;
-  $(".paid-stamp").textContent = currentOrder.method === "Tunai" ? "PESANAN DICATAT · BAYAR DI KASIR" : "PEMBAYARAN DITERIMA · SIMULASI";
+  const cash = currentOrder.method === "Tunai";
+  $(".paid-stamp").textContent = cash ? "BAYAR DI KASIR" : "PEMBAYARAN DITERIMA · SIMULASI";
+  $("#receiptTitle").textContent = cash ? "Pesanan dicatat" : "Pembayaran berhasil";
+  $("#okSub").textContent = cash ? "Tunjukkan nomor pesanan ini di kasir untuk membayar." : "Pesananmu sudah kami terima dan sedang diproses.";
+  const earned = cash ? 0 : Math.max(1, Math.floor(currentOrder.total / 10000));
+  $("#okPoints").classList.toggle("hidden", !earned);
+  $("#okPoints").textContent = `+${earned} poin loyalitas`;
+  const custom = item => Object.values(item.customization || {}).filter(Boolean).join(" · ");
   $("#receiptContent").innerHTML = `
-    <div class="receipt-meta"><span>NO. TRANSAKSI</span><strong>${safe(currentOrder.id)}</strong></div>
-    <div class="receipt-meta"><span>TANGGAL / WAKTU</span><span>${safe(currentOrder.date)}</span></div>
-    <div class="receipt-meta"><span>JENIS</span><span>${safe(currentOrder.type || "-")}${currentOrder.table ? " · Meja " + safe(currentOrder.table) : ""}</span></div><div class="receipt-meta"><span>PEMBAYARAN</span><span>${safe(currentOrder.method || "QRIS")}</span></div>
-    <div class="receipt-items">${currentOrder.items.map(item=>`<div class="receipt-item"><span>${safe(item.name)} × ${item.qty}<br><small>${rupiah(item.price)} / item${item.customization && Object.values(item.customization).filter(Boolean).length ? " · "+safe(Object.values(item.customization).filter(Boolean).join(" · ")) : ""}</small></span><strong>${rupiah(item.price*item.qty)}</strong></div>`).join("")}</div>
-    <div class="price-line"><span>Subtotal</span><strong>${rupiah(currentOrder.subtotal)}</strong></div>
-    ${currentOrder.discount ? `<div class="price-line"><span>Paket Hemat Ngopi</span><strong>− ${rupiah(currentOrder.discount)}</strong></div>` : ""}
-    ${currentOrder.voucher ? `<div class="price-line"><span>Voucher ${safe(currentOrder.voucherCode)}</span><strong>− ${rupiah(currentOrder.voucher)}</strong></div>` : ""}<div class="price-line"><span>Pajak layanan (5%)</span><strong>${rupiah(currentOrder.tax)}</strong></div>
-    <div class="receipt-total"><span>Total</span><strong>${rupiah(currentOrder.total)}</strong></div>
-    <p class="receipt-note"><strong>Catatan:</strong> ${safe(currentOrder.note || "—")}<br><small>Simpan struk ini sebagai referensi pesananmu.</small></p>`;
+    <div class="ok-ticket-top"><strong>NexCafe</strong><small>Struk digital</small></div>
+    <dl class="ok-meta">
+      <div><dt>No. transaksi</dt><dd>${safe(currentOrder.id)}</dd></div>
+      <div><dt>Waktu</dt><dd>${safe(currentOrder.date)}</dd></div>
+      <div><dt>Jenis</dt><dd>${safe(currentOrder.type || "-")}${currentOrder.table ? " · Meja " + safe(currentOrder.table) : ""}</dd></div>
+      <div><dt>Pembayaran</dt><dd>${safe(currentOrder.method || "QRIS")}</dd></div>
+    </dl>
+    <ul class="ok-items">${currentOrder.items.map(item => `<li><span class="ok-item-name">${safe(item.name)} <em>×${item.qty}</em>${custom(item) ? `<small>${safe(custom(item))}</small>` : ""}</span><strong>${rupiah(item.price * item.qty)}</strong></li>`).join("")}</ul>
+    <div class="ok-lines">
+      <div><span>Subtotal</span><span>${rupiah(currentOrder.subtotal)}</span></div>
+      ${currentOrder.discount ? `<div class="ok-disc"><span>Paket Hemat Ngopi</span><span>− ${rupiah(currentOrder.discount)}</span></div>` : ""}
+      ${currentOrder.voucher ? `<div class="ok-disc"><span>Voucher ${safe(currentOrder.voucherCode)}</span><span>− ${rupiah(currentOrder.voucher)}</span></div>` : ""}
+      <div><span>Pajak layanan (5%)</span><span>${rupiah(currentOrder.tax)}</span></div>
+    </div>
+    <div class="ok-total"><span>${cash ? "Total yang dibayar di kasir" : "Total dibayar"}</span><strong>${rupiah(currentOrder.total)}</strong></div>
+    <p class="ok-note"><strong>Catatan:</strong> ${safe(currentOrder.note || "—")}</p>`;
   updateTrackerUI();
 }
 function updateTrackerUI() {
@@ -712,7 +845,7 @@ function updateTrackerUI() {
   const stages = [currentOrder?.method === "Tunai" ? "Pesanan diterima · bayar di kasir" : "Pesanan diterima","Sedang disiapkan",ready];
   $("#trackerStatus").textContent = stages[trackerStage];
   $("#trackerProgress").style.width = `${trackerStage*50}%`;
-  $$(".tracker-steps span").forEach((step,index)=>step.classList.toggle("complete",index<=trackerStage));
+  $$(".ok-steps li").forEach((step,index)=>{ step.classList.toggle("complete",index<=trackerStage); step.classList.toggle("current",index===trackerStage); });
   $("#advanceOrder").textContent = trackerStage >= 2 ? "Pesanan siap — kembali ke beranda ↗" : "Perbarui status pesanan →";
 }
 function advanceTracker() {
@@ -837,7 +970,7 @@ $("#productOptionsForm").addEventListener("submit", event => {
     spice: kindOf(activeDetailProduct) === "spice" ? $("#spiceLevel").value : "",
     note: $("#productNote").value
   };
-  addToCart(activeDetailProduct.id, customization);
+  addToCart(activeDetailProduct.id, customization, detailQty);
 });
 $("#detailOrderNow").addEventListener("click", () => {
   if (!activeDetailProduct) return;
@@ -848,9 +981,43 @@ $("#detailOrderNow").addEventListener("click", () => {
     note: $("#productNote").value
   };
   if (!requireAuth("Masuk dulu untuk memesan.", () => $("#detailOrderNow").click())) return;
-  addToCart(activeDetailProduct.id, customization);
+  addToCart(activeDetailProduct.id, customization, detailQty);
   renderCheckoutSummary();
   openModal("checkoutModal");
+});
+buildChips();
+$("#qvFav").innerHTML = svgIcon("heart", 18);
+$("#qvMinus").innerHTML = svgIcon("minus", 16);
+$("#qvPlus").innerHTML = svgIcon("plus", 16);
+$("#qvMinus").addEventListener("click", () => { detailQty = Math.max(1, detailQty - 1); updateQvCta(); });
+$("#qvPlus").addEventListener("click", () => { detailQty = Math.min(20, detailQty + 1); updateQvCta(); });
+$("#qvFav").addEventListener("click", () => setTimeout(syncDetailFav, 80));
+$("#detailRatingPill").addEventListener("click", () => { showQvView("reviews"); $("#qvReviews .qv-scroll").scrollTop = 0; });
+$("#qvBack").addEventListener("click", () => showQvView("order"));
+$("#productModal").addEventListener("click", e => { if (e.target.id === "productModal") closeModal($("#productModal")); });
+$("#qvStars").addEventListener("click", e => {
+  const b = e.target.closest("[data-star]"); if (!b) return;
+  qvPendingStar = Number(b.dataset.star);
+  $$("#qvStars [data-star]").forEach(x => { x.classList.toggle("on", Number(x.dataset.star) <= qvPendingStar); x.setAttribute("aria-checked", String(x === b)); });
+});
+$("#qvRateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!activeDetailProduct) return;
+  if (!qvPendingStar) { toast("Pilih jumlah bintang dulu ya."); return; }
+  const m = userRatings(); m[activeDetailProduct.id] = qvPendingStar; saveJSON(RATING_KEY, m);
+  const r = userReviews(); r[activeDetailProduct.id] = { rating: qvPendingStar, text: $("#qvComment").value.trim() }; saveJSON("nexcafe_user_reviews", r);
+  renderDetailRating(); renderReviewList(); renderMenu();
+  toast("Terima kasih atas ulasanmu!");
+});
+/* Perangkap fokus papan ketik di dalam dialog yang terbuka */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const modal = $(".modal-wrap.open"); if (!modal) return;
+  const f = [...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 document.addEventListener("click", e => {
   const quick=e.target.closest("[data-quick]");
@@ -889,7 +1056,8 @@ $("#showSignupTab").addEventListener("click", () => setAuthMode("signup"));
 $("#loginToSignup").addEventListener("click", () => setAuthMode("signup"));
 $("#signupToLogin").addEventListener("click", () => setAuthMode("login"));
 $("#profileAuthButton").addEventListener("click",openAuth);
-$("#generateQR").addEventListener("click",startQR);
+$$(".js-go").forEach(b => b.addEventListener("click",startQR));
+$("#payBack").addEventListener("click",()=>{ clearInterval(countdownInterval); renderCheckoutSummary(); openModal("checkoutModal"); });
 $("#simulatePayment").addEventListener("click",()=>{
   if (!currentOrder || remainingSeconds <= 0) return toast("Waktu pembayaran berakhir.");
   if (currentOrder.method !== "Tunai") toast("Status pembayaran simulasi diperbarui.");
@@ -1067,6 +1235,13 @@ document.addEventListener("error", e => {
   im.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#e9dfd2'/><g fill='none' stroke='#8a9a86' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='200' cy='126' rx='72' ry='48'/><ellipse cx='200' cy='126' rx='53' ry='31'/><path d='M117 180h166'/></g><text x='200' y='225' font-size='17' font-family='sans-serif' fill='#5C5046' text-anchor='middle'>${t}</text></svg>`);
 }, true);
 renderMenu(); updateCart(); resolveMenuPhotos();
+{ /* Tautan langsung ke pratinjau: ?item=id-menu */
+  const deepItem = new URLSearchParams(location.search).get("item");
+  if (deepItem && products.some(p => p.id === deepItem)) {
+    try { history.replaceState(null, "", location.pathname); } catch {}
+    setTimeout(() => openProductDetail(deepItem), 300);
+  }
+}
 
 // First visit requires sign-up/sign-in. Validate persisted sessions so stale browser data
 // cannot silently skip the welcome screen after an account/session mismatch.
@@ -1169,7 +1344,11 @@ function catalogLayout() {
   const width = grid.clientWidth || grid.parentElement.clientWidth || 320;
   const minCard = width < 800 ? 170 : 250;
   const cols = Math.max(2, Math.min(4, Math.floor((width + 16) / (minCard + 16))));
-  return { cols, size: cols * (cols === 2 ? 3 : 2) };
+  /* Dengan panel filter di samping (desktop), tampilkan 3 baris agar tinggi katalog mengimbangi panel filter. */
+  const sidebar = document.querySelector(".menu-sidebar");
+  const sideBySide = sidebar && getComputedStyle(sidebar).display !== "none";
+  const rows = sideBySide ? 3 : (cols === 2 ? 3 : 2);
+  return { cols, size: cols * rows };
 }
 /* Jumlah kolom dan kartu per halaman mengikuti lebar area katalog; posisi halaman dijaga saat layar berubah. */
 function applyCatalogLayout() {

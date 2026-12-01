@@ -139,3 +139,11 @@ Semua foto katalog diatur di satu file: `assets/images/menu/images.js` (satu bar
 - `q` — kata kunci pencarian foto (Wikimedia Commons), dicoba berurutan. Foto hanya dipakai bila nama berkasnya memuat kata kunci itu.
 
 Foto yang ditemukan disimpan di browser (localStorage), jadi pencarian hanya sekali per perangkat. Perlu internet.
+
+
+## Perbaikan pemuatan foto
+
+Jika tautan foto katalog gagal dimuat, website sekarang mencoba mencari foto pengganti
+berdasarkan kata kunci menu melalui Wikimedia Commons, lalu menyimpan hasilnya di
+`localStorage`. Pemulihan ini membutuhkan koneksi internet. Jika foto tetap kosong,
+periksa koneksi, lalu hapus data situs untuk membersihkan cache foto lama.
